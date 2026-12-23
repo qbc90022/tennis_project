@@ -4,15 +4,36 @@
 @media(max-width:950px){header{flex-wrap:wrap}nav{order:3;width:100%}nav button{flex:1}.meta{flex-wrap:wrap;gap:6px;font-size:12px}.meta span+span{padding-left:6px}.focus{grid-template-columns:repeat(3,1fr)}.focus .big{grid-area:1/1/2/4}.focus .cam:not(.big) .badge{display:none}#panel{overflow:auto}table{white-space:nowrap}}
 @media(max-width:700px){.wall:not(.focus){grid-template-columns:1fr}.tag,#clock,.src,.focus .cam:not(.big) .expand,.focus .cam:not(.big) .name i{display:none}nav button{padding:8px 3px;font-size:13px;gap:5px}.brand{font-size:19px}header{padding:12px 3%}.row{flex-wrap:wrap;padding:12px 0}h1{font-size:17px}.focus{gap:5px}.focus .cam:not(.big) .name{padding:3px}.meta time{font-size:11px}footer{font-size:11px}.tools{gap:6px}#setup{padding:8px}.logo{width:26px}}
 @media(min-width:951px){main:has(.wall:not(.focus,.compare,.single)){width:min(94%,max(870px,calc(177vh - 490px)),1550px)}main:has(.focus){width:min(94%,max(900px,calc(222vh - 1110px)),1550px)}.focus+section td,.focus+section th{padding:9px 10px}.single{max-width:calc(177vh - 440px);margin:auto}}.compare .cam:not(.pair),.single .cam:not(.big){display:block;position:absolute;left:-10px;width:2px;height:2px;opacity:0}
+ 
+.feed{position:absolute;left:12px;bottom:10px;background:#09111dec;border:1px solid #ffffff55;padding:7px 10px;font-size:13px;gap:6px}
+.feed svg{color:var(--c)}.src{display:none}.feed:hover{background:#182733}
+.focus .cam:not(.big) .feed{left:7px;bottom:6px;padding:5px}
+#deviceBox button{margin-bottom:14px}#err{color:#ffb097}dialog{max-height:92dvh}
+@media(max-width:950px){.focus .cam:not(.big) .feed span,.focus .cam:not(.big) .expand{display:none}}
+@media(max-width:700px){.focus .cam:not(.big) .name{padding:0 4px}.focus .cam:not(.big) .top{top:2px}.focus .cam:not(.big) .feed{padding:3px;bottom:2px}.row .tools{flex-wrap:wrap}}
 </style>
-<header><div class="brand"><svg class="logo" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="currentColor"/><path d="M8 3Q28 20 8 37M32 3Q12 20 32 37" stroke="#11161d" stroke-width="3" fill="none"/></svg>CourtView<span class="tag">TOPIC A</span></div><nav></nav><div class="tools"><span id="clock"></span><button id="setup">訊號設定</button></div></header>
+<header><div class="brand"><svg class="logo" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="currentColor"/><path d="M8 3Q28 20 8 37M32 3Q12 20 32 37" stroke="#11161d" stroke-width="3" fill="none"/></svg>CourtView<span class="tag">TOPIC A</span></div><nav></nav><div class="tools"><span id="clock"></span><button id="setup">訊號源設定</button></div></header>
 <main><div class="row"><div class="tools"><h1></h1><select id="pair" hidden><option>選手視角 · C1 + C2</option><option>全場視角 · C3 + C4</option></select></div><div class="tools"><span id="state" class="pill"></span><button id="retry" hidden>重新連線</button></div></div>
-<div class="wall"></div><section id="panel" hidden><strong>四機狀態</strong><table><thead><tr><th>機位</th><th>串流路徑</th><th>影像</th><th>錄影</th><th>AI 分析</th><th>結果時間</th><th>更新距今</th></tr></thead><tbody></tbody></table></section>
+<div class="wall"></div><section id="panel" hidden><strong>四機狀態</strong><table><thead><tr><th>機位</th><th>訊號源</th><th>影像</th><th>錄影</th><th>AI 分析</th><th>結果時間</th><th>更新距今</th></tr></thead><tbody></tbody></table></section>
 <footer><span id="hint"></span><span>AI TENNIS &nbsp; / &nbsp; 01 – 04</span></footer></main>
-<dialog><form><h1>訊號設定</h1><p class="mut">切換來源會重新連線。示意模式使用靜態圖片與模擬數據。</p><label>影像來源<select id="mode"><option>示意模式</option><option>MediaMTX · WebRTC</option><option>本機攝影機 · C1</option></select></label><div id="urls" hidden><label>WebRTC 伺服器<input id="base" value="http://192.168.50.10:8889"></label><label>狀態 API（可留白）<input id="api" value="http://192.168.50.10:8000"></label><small>影像使用 /live/c1/whep 至 /live/c4/whep。狀態每秒讀取 /api/latest/c1 至 c4，需允許跨來源存取。錄影欄位 recording 須由伺服器提供。</small></div><p id="usb" hidden>僅開啟預設攝影機，不錄影、不上傳。請允許瀏覽器使用相機。</p><div class="row"><button type="button" onclick="document.querySelector('dialog').close()">取消</button><button class="cta">套用來源</button></div></form></dialog>
+<dialog aria-labelledby="title"><form>
+<h1 id="title">訊號源設定</h1>
+<p class="mut" id="scope"></p>
+<label>套用至<select id="target"></select></label>
+<label>訊號來源<select id="mode"><option>示意模式</option><option>MediaMTX · WebRTC</option><option>本機攝影機</option><option>關閉訊號</option></select></label>
+<div id="urls" hidden>
+<label>串流網址<input id="base" autocomplete="off"></label>
+<small id="help"></small><p></p>
+<label>狀態 API 伺服器（選填）<input id="api" placeholder="http://192.168.50.10:8000"></label>
+<small>依機位讀取 /api/latest/c1 至 c4。伺服器須允許跨來源存取。</small></div>
+<div id="deviceBox" hidden><label>攝影機裝置<select id="device"></select></label>
+<button type="button" id="refresh">更新裝置清單</button><small>首次使用請允許相機權限。可先套用預設裝置，再回來選擇具名攝影機。</small></div>
+<p class="bad" id="err" role="alert"></p>
+<div class="row"><button type="button" onclick="document.querySelector('dialog').close()">取消</button><button class="cta">套用來源</button></div>
+</form></dialog>
 <script>
 const $=s=>document.querySelector(s),wall=$('.wall'),modal=$('dialog'),mode=$('#mode'),pair=$('#pair'),panel=$('#panel'),state=$('#state')
-let layout=0,chosen=0,last=0,source=0,gen=0,server='',api=''
+let layout=0,chosen=0,last=0,draft=0
 const icon=d=>'<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>'
 const buttons=['四格總覽','主鏡頭','雙機對照'].map((label,i)=>{
 let b=document.createElement('button');b.innerHTML=icon(['M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z','M2 4h13v16H2zM18 4h4v6h-4zM18 14h4v6h-4z','M2 4h8v16H2zM14 4h8v16h-8z'][i])+label;b.onclick=()=>show(i);$('nav').append(b);return b})
@@ -23,7 +44,12 @@ el.className='cam';el.style.setProperty('--c',['#66efcb','#85c7ff','#ffc26a','#c
 el.innerHTML='<div class="pic"><div class="art" style="background-position:'+['100% 0','0 100%','0 0','100% 100%'][i]+'"></div><video autoplay muted playsinline></video><div class="shade"></div><div class="center"></div><div class="top"><span class="name"><b>'+id+'</b><i style="font-style:normal">'+name+'</i></span><span class="badge"></span></div><span class="src">'+(i<2?'POSE':'BALL')+' &nbsp; '+path+'</span><button class="expand" aria-label="放大或還原 '+id+'">'+icon('M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6')+'</button></div><div class="meta"></div>'
 wall.append(el)
 el.querySelector('.pic').onclick=()=>{if(layout===3)return show(last);if(layout===1&&chosen!==i){chosen=i;return show(1)}last=layout;chosen=i;show(3)}
-return {id,path,el,name,v:el.querySelector('video'),i}
+const feed=document.createElement('button')
+feed.className='feed'
+feed.setAttribute('aria-label',id+' 訊號源設定')
+feed.onclick=e=>{e.stopPropagation();openSettings(i)}
+el.querySelector('.pic').append(feed)
+return {id,path,el,name,feed,gen:0,source:0,url:'http://192.168.50.10:8889'+path+'/whep',api:'http://192.168.50.10:8000',device:'',v:el.querySelector('video'),i}
 })
 function show(n){
 layout=n;wall.className='wall '+['','focus','compare','single'][n];panel.hidden=n===0||n===3;pair.hidden=n!==2
@@ -39,7 +65,7 @@ let count=0
 $('#clock').textContent=new Date().toTimeString().slice(0,8)
 $('tbody').replaceChildren()
 for(let c of cams){
-if(c.v.srcObject&&c.v.getVideoPlaybackQuality){let frames=c.v.getVideoPlaybackQuality().totalVideoFrames;if(frames>0&&frames!==c.prev)c.frame=performance.now();c.prev=frames}let {el,id,i,v}=c,d=c.data||{},demo=!source,live=!demo&&performance.now()-(c.frame??-Infinity)<2500,signal=demo?'DEMO':live?'LIVE':c.msg||'等待影像'
+if(c.v.srcObject&&c.v.getVideoPlaybackQuality){let frames=c.v.getVideoPlaybackQuality().totalVideoFrames;if(frames>0&&frames!==c.prev)c.frame=performance.now();c.prev=frames}let {el,id,i,v}=c,d=c.data||{},demo=c.source===0,live=!demo&&performance.now()-(c.frame??-Infinity)<2500,signal=demo?'DEMO':live?'LIVE':c.msg||'等待影像'
 if(live)count++
 let rec=demo||d.recording===true?'錄影中':d.recording===false?'未錄影':'未知'
 let ai=demo?'完成':({done:'完成',waiting:'等待中',running:'分析中',error:'異常',queued:'排隊中',mock:'模擬'})[d.status]||'未知'
@@ -50,47 +76,137 @@ el.querySelector('.center').textContent=demo||live?'':signal
 v.style.visibility=live?'visible':'hidden'
 let r='<span class="'+(rec==='錄影中'?'rec':'mut')+'">'+(rec==='錄影中'?'● ':'')+rec+'</span>',a='<span class="'+(ai==='完成'?'ok':'mut')+'">AI '+ai+'</span>',t='<b class="'+(age>5?'bad':'')+'">'+delay+'</b>'
 el.querySelector('.meta').innerHTML=r+a+'<time>結果 '+stamp+'　距今 '+t+'</time>'
-let tr=$('tbody').insertRow();tr.innerHTML='<td style="color:'+el.style.getPropertyValue('--c')+'">'+id+'　'+c.name+'</td><td>'+c.path+'</td><td></td><td>'+r+'</td><td>'+a+'</td><td>'+stamp+'</td><td>'+t+'</td>';tr.cells[2].textContent=signal
+let tr=$('tbody').insertRow();tr.innerHTML='<td style="color:'+el.style.getPropertyValue('--c')+'">'+id+'　'+c.name+'</td><td></td><td></td><td>'+r+'</td><td>'+a+'</td><td>'+stamp+'</td><td>'+t+'</td>';tr.cells[1].textContent=c.label;tr.cells[2].textContent=signal
 tr.onclick=()=>{chosen=i;if(layout===2){last=2;show(3)}else show(1)}
 }
-state.textContent=source?count+' / '+(source===2?1:4)+' 路即時影像':'示意模式 · 模擬數據'
+let total=cams.filter(c=>[1,2].includes(c.source)).length
+let demos=cams.filter(c=>!c.source).length
+state.textContent=demos===4?'示意模式 · 模擬數據':count+' / '+total+' 路即時影像'+(demos?' · '+demos+' 路示意':'')
+$('#retry').hidden=total===0||count===total
 }
 async function poll(c,g){
-if(g!==gen||!api)return
-try{let res=await fetch(api+'/api/latest/'+c.id.toLowerCase(),{cache:'no-store',signal:AbortSignal.timeout(2500)});if(!res.ok)throw Error();let d=await res.json();if(g===gen)c.data=d}catch{if(g===gen)c.data=null}
-if(g===gen)setTimeout(()=>poll(c,g),1000)
+if(g!==c.gen||!c.api)return
+try{let res=await fetch(c.api+'/api/latest/'+c.id.toLowerCase(),{cache:'no-store',signal:AbortSignal.timeout(2500)});if(!res.ok)throw Error();let d=await res.json();if(g===c.gen)c.data=d}catch{if(g===c.gen)c.data=null}
+if(g===c.gen)setTimeout(()=>poll(c,g),1000)
 }
 async function connect(c,g){
 let {v,i}=c
 function play(s){
-if(g!==gen){s.getTracks().forEach(t=>t.stop());return}
+if(g!==c.gen){s.getTracks().forEach(t=>t.stop());return}
 v.srcObject=s;v.play().catch(()=>{})
-function tick(){if(g!==gen)return;c.frame=performance.now();c.msg='影像中斷';v.requestVideoFrameCallback(tick)}
+function tick(){if(g!==c.gen)return;c.frame=performance.now();c.msg='影像中斷';v.requestVideoFrameCallback(tick)}
 v.requestVideoFrameCallback(tick)
 }
 try{
-if(source===2){if(i){c.msg='未啟用';return}play(await navigator.mediaDevices.getUserMedia({video:true}));return}
+if(c.source===2){play(await navigator.mediaDevices.getUserMedia({video:c.device?{deviceId:{exact:c.device}}:true}));return}
 poll(c,g)
 let pc=c.pc=new RTCPeerConnection()
 pc.addTransceiver('video',{direction:'recvonly'})
 pc.ontrack=e=>play(new MediaStream([e.track]))
 await pc.setLocalDescription(await pc.createOffer())
 if(pc.iceGatheringState!=='complete')await new Promise(resolve=>{pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==='complete')resolve()};setTimeout(resolve,2500)})
-if(g!==gen)return
-let res=await fetch(server+c.path+'/whep',{method:'POST',headers:{'Content-Type':'application/sdp'},body:pc.localDescription.sdp,signal:AbortSignal.timeout(8000)})
+if(g!==c.gen)return
+let res=await fetch(c.url,{method:'POST',headers:{'Content-Type':'application/sdp'},body:pc.localDescription.sdp,signal:AbortSignal.timeout(8000)})
 if(!res.ok)throw Error()
 await pc.setRemoteDescription({type:'answer',sdp:await res.text()})
-if(g===gen&&!c.frame)c.msg='等待影像'
-}catch{if(g===gen)c.msg=source===2?'請檢查相機與權限':'連線失敗'}
+if(g===c.gen&&!c.frame)c.msg='等待影像'
+}catch{if(g===c.gen)c.msg=c.source===2?'請檢查相機與權限':'連線失敗'}
 }
-function start(){
-gen++;$('#retry').hidden=!source
-for(let c of cams){c.pc?.close();c.v.srcObject?.getTracks().forEach(t=>t.stop());c.v.srcObject=null;c.frame=null;c.data=null;c.msg='連線中…';c.el.querySelector('.art').hidden=!!source;if(source)connect(c,gen)}
+const target=$('#target'),device=$('#device'),base=$('#base'),apiField=$('#api')
+const defaultRoot='http://192.168.50.10:8889'
+for(const c of cams)target.add(new Option(c.id+' · '+c.name,c.i))
+target.add(new Option('全部四路（統一設定）',4))
+function start(c){
+ c.gen++
+ c.pc?.close()
+ c.v.srcObject?.getTracks().forEach(t=>t.stop())
+ c.v.srcObject=null
+ c.frame=c.data=c.prev=null
+ c.msg=c.source===3?'已關閉':'連線中…'
+ c.el.querySelector('.art').hidden=c.source!==0
+ c.label=['示意', 'WebRTC', '本機攝影機','已關閉'][c.source]
+ c.feed.innerHTML=icon('M3 7h5m4 0h9M3 17h10m4 0h4M8 5h4v4H8zM13 15h4v4h-4z')+'<span>訊號源 · '+c.label+'</span>'
+ if(c.source===1||c.source===2)connect(c,c.gen)
+}
+$('#retry').textContent='重試未連線'
+$('#retry').onclick=()=>{
+ for(const c of cams)if([1,2].includes(c.source)&&performance.now()-(c.frame??-Infinity)>=2500)start(c)
+ render()
+}
+async function listDevices(selected){
+ const ticket=++draft
+ device.replaceChildren(new Option('系統預設攝影機',''))
+ if(selected)device.add(new Option('已選裝置',selected,true,true))
+ try{
+  const devices=await navigator.mediaDevices.enumerateDevices()
+  if(ticket!==draft)return
+  device.replaceChildren(new Option('系統預設攝影機',''))
+  for(const d of devices)if(d.kind==='videoinput'&&d.deviceId)
+   device.add(new Option(d.label||'攝影機 '+device.length,d.deviceId))
+  if(selected&&!Array.from(device.options).some(o=>o.value===selected))device.add(new Option('原裝置（目前無法辨識）',selected))
+  device.value=selected
+ }catch{if(ticket===draft)$('#err').textContent='無法列出裝置，請檢查瀏覽器權限。'}
+}
+$('#refresh').onclick=()=>listDevices(device.value)
+mode.onchange=()=>{
+ $('#err').textContent=''
+ $('#urls').hidden=mode.selectedIndex!==1
+ $('#deviceBox').hidden=mode.selectedIndex!==2
+ if(mode.selectedIndex===2)listDevices(cams[target.selectedIndex]?.device||'')
+}
+target.onchange=()=>{
+ draft++
+ const c=cams[target.selectedIndex]
+ $('#scope').textContent=c?'只會重新連接 '+c.id+'，其他機位保持播放。':'套用後會取代四個機位的訊號源設定。'
+ mode.options[2].disabled=!c
+ mode.selectedIndex=c?.source??1
+ base.value=c?.url??defaultRoot
+ apiField.value=c?.api??'http://192.168.50.10:8000'
+ $('#help').textContent=c?'可輸入完整 WHEP 網址或串流路徑，例如 '+defaultRoot+c.path+'。':'輸入伺服器根網址，會自動加入 /live/c1/whep 至 /live/c4/whep。'
+ $('.cta').textContent=c?'套用至 '+c.id:'套用至全部'
+ mode.onchange()
+}
+function openSettings(i){
+ target.selectedIndex=i
+ target.onchange()
+ modal.showModal()
+}
+$('#setup').onclick=()=>openSettings(layout===3||layout===1?chosen:layout===2?pair.selectedIndex*2:0)
+function httpURL(raw){
+ const u=new URL(raw.trim())
+ if(!['http:','https:'].includes(u.protocol)||u.username||u.password||u.hash)throw Error()
+ return u
+}
+$('form').onsubmit=e=>{
+ e.preventDefault()
+ const index=target.selectedIndex, source=mode.selectedIndex
+ const changes=[]
+ try{
+  for(const c of index===4?cams:[cams[index]]){
+   const cfg={source}
+   if(source===1){
+    const u=httpURL(base.value)
+    u.pathname=u.pathname.replace(/\/+$/,'')
+    if(index===4||u.pathname==='/')u.pathname=u.pathname.replace(/\/+$/,'')+c.path
+    if(!u.pathname.endsWith('/whep'))u.pathname+='/whep'
+    cfg.url=u.href
+    cfg.api=''
+    if(apiField.value.trim()){
+     const a=httpURL(apiField.value)
+     if(a.search)throw Error()
+     cfg.api=a.href.replace(/\/+$/,'')
+    }
+   }
+   if(source===2)cfg.device=device.value
+   changes.push([c,cfg])
+  }
+ }catch{$('#err').textContent='請檢查網址，須以 http:// 或 https:// 開頭，且不可包含帳密。';return}
+ for(const [c,cfg] of changes){Object.assign(c,cfg);start(c)}
+ modal.close()
+ render()
+}
+show(0)
+cams.forEach(start)
 render()
-}
-$('#retry').onclick=start
-$('#setup').onclick=()=>{mode.selectedIndex=source;mode.onchange();modal.showModal()}
-mode.onchange=()=>{$('#urls').hidden=mode.selectedIndex!==1;$('#usb').hidden=mode.selectedIndex!==2}
-$('form').onsubmit=e=>{e.preventDefault();source=mode.selectedIndex;server=$('#base').value.trim().replace(/\/+$/,'');api=$('#api').value.trim().replace(/\/+$/,'');modal.close();chosen=0;show(source===2?1:0);start()}
-show(0);start();setInterval(render,1000)
+setInterval(render,1000)
 </script></html>
